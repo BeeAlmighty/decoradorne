@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { LeadForm } from '@/components/forms/LeadForm';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildFaqJsonLd, buildServiceJsonLd } from '@/lib/seo';
-import { buildDefaultWhatsAppUrl } from '@/lib/whatsapp';
+import { useWhatsApp } from '@/components/providers/SettingsProvider';
 import type { Service } from '@/lib/constants';
 
 interface ServicePageProps {
@@ -287,7 +287,7 @@ const SLUG_TO_FORM_EVENT: Record<string, string> = {
 };
 
 export function ServicePage({ service, galleryImages = [] }: ServicePageProps) {
-  const waUrl = buildDefaultWhatsAppUrl();
+  const { defaultUrl: waUrl } = useWhatsApp();
 
   return (
     <>

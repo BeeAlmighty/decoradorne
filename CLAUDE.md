@@ -26,6 +26,9 @@ Source of truth is the client's props catalogue PDF (`C:\Users\JT\Documents\Cata
 
 **Never estimate a rental price.** Every number in `rentals.ts` comes from the catalogue. When the client sends an updated catalogue, re-read it and update both the data file and the images.
 
+## Owner dashboard (/admin)
+Since 2026-11-30 the owner edits products, categories, discounts (per-item sale prices + dated % promotions) and company info at `/admin` (password login, Supabase storage). With Supabase connected, the live site reads from the DB via `src/lib/catalogue.ts`; `rentals.ts` is then only the seed (`supabase/migrations/0002_seed.sql`) and the demo-mode fallback. Company info reaches client components through `SettingsProvider` (`useSettings` / `useWhatsApp`) — don't import contact constants directly in components. Setup: `ADMIN-SETUP.md`.
+
 
 ## SEO
 - Every `page.tsx` must call `generateMetadata()` from `src/lib/seo.ts`

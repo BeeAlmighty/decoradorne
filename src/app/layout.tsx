@@ -8,6 +8,13 @@ import { NavigationProgress } from '@/components/layout/NavigationProgress';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildLocalBusinessJsonLd } from '@/lib/seo';
 import { BUSINESS_NAME, SITE_URL } from '@/lib/constants';
+import { getBannerMessages, getSiteSettings } from '@/lib/catalogue';
+import { SettingsProvider } from '@/components/providers/SettingsProvider';
+import { SiteChrome } from '@/components/layout/SiteChrome';
+
+// Prices, promotions and company info are edited in /admin. Saves refresh the
+// site instantly; this hourly re-render also starts and ends dated promotions.
+export const revalidate = 3600;
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -68,26 +75,33 @@ export const metadata: Metadata = {
   // favicon.ico, icon.png, and apple-icon.tsx. Next.js injects the <link> tags.
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [settings, announcements] = await Promise.all([getSiteSettings(), getBannerMessages()]);
   return (
     <html
       lang="en-NG"
       className={`${cormorant.variable} ${dmSans.variable} ${geistMono.variable}`}
     >
       <head>
-        <JsonLd data={buildLocalBusinessJsonLd()} />
+        <JsonLd data={buildLocalBusinessJsonLd(settings)} />
         <link rel="preconnect" href="https://images.unsplash.com" />
       </head>
       <body className="flex min-h-screen flex-col antialiased" suppressHydrationWarning>
-        <NavigationProgress />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <WhatsAppFAB />
+        <SettingsProvider settings={settings}>
+          <NavigationProgress />
+          <SiteChrome>
+            <Navbar announcements={announcements} />
+          </SiteChrome>
+          <main className="flex-1">{children}</main>
+          <SiteChrome>
+            <Footer />
+            <WhatsAppFAB />
+          </SiteChrome>
+        </SettingsProvider>
       </body>
     </html>
   );

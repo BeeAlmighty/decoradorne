@@ -7,13 +7,11 @@
  * never estimate one.
  */
 
-export type RentalCategorySlug =
-  | 'backdrops'
-  | 'rugs'
-  | 'lighting'
-  | 'seating'
-  | 'tables'
-  | 'props';
+/**
+ * Category slug. Open-ended: the owner can add categories from /admin. The
+ * six below are the catalogue's original groups and the demo-mode fallback.
+ */
+export type RentalCategorySlug = string;
 
 export interface RentalCategory {
   slug: RentalCategorySlug;
@@ -35,8 +33,18 @@ export interface RentalItem {
   /** Colourways, set contents, or usage note from the catalogue. */
   note?: string;
   description: string;
+  /** Set when a sale or promotion lowers the price: the original price, shown struck through. */
+  compareAtPrice?: number;
+  /** Short label for the active deal, e.g. "Sale" or "20% off". */
+  dealLabel?: string;
 }
 
+/**
+ * The static list below is the SEED catalogue: it is what the site shows in
+ * demo mode (no database), and what supabase/migrations/0001_admin.sql loads.
+ * Once the database is connected the owner edits items from /admin and the
+ * live site reads them through src/lib/catalogue.ts.
+ */
 export const RENTAL_CATEGORIES: RentalCategory[] = [
   {
     slug: 'backdrops',
@@ -508,12 +516,3 @@ export function rentalImageAlt(item: RentalItem): string {
   return `${rentalFullName(item)} available for event rental in Lagos from Decor Adorné`;
 }
 
-export function itemsInCategory(category: RentalCategorySlug): RentalItem[] {
-  return RENTAL_ITEMS.filter((item) => item.category === category);
-}
-
-export const RENTAL_PRICE_MIN = Math.min(...RENTAL_ITEMS.map((i) => i.price));
-export const RENTAL_PRICE_MAX = Math.max(...RENTAL_ITEMS.map((i) => i.price));
-
-/** Minimum rental order, matching the Event Rentals service page. */
-export const RENTAL_MINIMUM_ORDER = 50000;

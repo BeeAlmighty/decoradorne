@@ -5,9 +5,10 @@ export function buildWhatsAppUrl(message: string, phone: string = WA_PHONE): str
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
-export function buildDefaultWhatsAppUrl(): string {
+export function buildDefaultWhatsAppUrl(phone: string = WA_PHONE): string {
   return buildWhatsAppUrl(
     "Hi Decor Adorne! 👋 I'd love to discuss my upcoming event. Could we schedule a consultation?",
+    phone,
   );
 }
 
@@ -22,7 +23,7 @@ function humanise(slug: string): string {
   return slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-export function buildLeadWhatsAppUrl(data: LeadFormData): string {
+export function buildLeadWhatsAppUrl(data: LeadFormData, phone: string = WA_PHONE): string {
   const venueParts = [
     data.venueSetting === 'indoor' ? 'Indoors' : 'Outdoors',
     data.venueLevel === 'upstairs'   ? '· Upstairs'
@@ -66,5 +67,5 @@ export function buildLeadWhatsAppUrl(data: LeadFormData): string {
     `Looking forward to creating something beautiful! ✨`,
   ];
 
-  return buildWhatsAppUrl(lines.join('\n'));
+  return buildWhatsAppUrl(lines.join('\n'), phone);
 }

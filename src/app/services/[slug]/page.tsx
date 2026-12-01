@@ -4,9 +4,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { SERVICES, SITE_URL } from '@/lib/constants';
+import { getCatalogue } from '@/lib/catalogue';
 import {
-  RENTAL_ITEMS,
-  RENTAL_MINIMUM_ORDER,
   formatNaira,
   rentalImageAlt,
   type RentalItem,
@@ -64,8 +63,9 @@ export default async function ServiceSlugPage({ params }: PageProps) {
 }
 
 /** Priced catalogue teaser — only ever rendered on the Event Rentals page. */
-function CataloguePreview() {
-  const preview = [
+async function CataloguePreview() {
+  const { items: RENTAL_ITEMS, minimumOrder: RENTAL_MINIMUM_ORDER } = await getCatalogue();
+  const featured = [
     'carved-backdrop-16x8',
     'persian-rug-wine',
     'arabian-lantern',
@@ -75,6 +75,11 @@ function CataloguePreview() {
   ]
     .map((slug) => RENTAL_ITEMS.find((i) => i.slug === slug))
     .filter((item): item is RentalItem => item !== undefined);
+  // If the owner removed featured pieces, top up from the rest of the catalogue.
+  const preview = [
+    ...featured,
+    ...RENTAL_ITEMS.filter((i) => !featured.includes(i)),
+  ].slice(0, 6);
 
   return (
     <section className="py-20 sm:py-28 bg-[#FAF7F4] border-t border-[#E8E0D8]">

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Heart, Star, Sparkles, Moon, Crown, Gift, Sun, Package, Cake, Gem, ChevronDown } from 'lucide-react';
 import { SERVICES, SITE_URL, BUSINESS_NAME } from '@/lib/constants';
-import { RENTAL_ITEMS, RENTAL_MINIMUM_ORDER, formatNaira } from '@/lib/rentals';
+import { formatNaira } from '@/lib/rentals';
+import { getCatalogue } from '@/lib/catalogue';
 import { generatePageMetadata, buildBreadcrumbJsonLd, buildFaqJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { PageHero } from '@/components/ui/page-hero';
@@ -71,7 +72,8 @@ const servicesListJsonLd = {
   })),
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const { items: RENTAL_ITEMS, minimumOrder: RENTAL_MINIMUM_ORDER } = await getCatalogue();
   return (
     <>
       <JsonLd data={servicesListJsonLd} />

@@ -5,9 +5,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight, MessageCircle, Heart, Star, Sparkles, Moon, Crown, Gift, Sun, Package, Gem,
 } from 'lucide-react';
-import { buildDefaultWhatsAppUrl } from '@/lib/whatsapp';
+import { useWhatsApp } from '@/components/providers/SettingsProvider';
 
-const WA_URL = buildDefaultWhatsAppUrl();
 
 const EASE = [0.25, 0.46, 0.45, 0.94] as const;
 
@@ -46,6 +45,7 @@ function StatItem({ value, label }: { value: string; label: string }) {
 }
 
 export function GlassmorphismTrustHero() {
+  const { defaultUrl: WA_URL } = useWhatsApp();
   const prefersReducedMotion = useReducedMotion();
 
   return (

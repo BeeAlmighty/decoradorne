@@ -1,9 +1,10 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { STATS } from '@/lib/constants';
+import { useSettings } from '@/components/providers/SettingsProvider';
 
 export function Stats() {
+  const { stats: STATS } = useSettings();
   return (
     <section
       className="py-16 sm:py-20 relative overflow-hidden"

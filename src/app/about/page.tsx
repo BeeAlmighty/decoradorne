@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { generatePageMetadata, buildBreadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { LeadSection } from '@/components/sections/LeadSection';
-import { STATS, BUSINESS_IG, SITE_URL } from '@/lib/constants';
+import { SITE_URL } from '@/lib/constants';
+import { getSiteSettings } from '@/lib/catalogue';
 import { ArrowRight, Award, Heart, MapPin, Users } from 'lucide-react';
 import { buildDefaultWhatsAppUrl } from '@/lib/whatsapp';
 import { PageHero } from '@/components/ui/page-hero';
@@ -37,8 +38,11 @@ const VALUES = [
   },
 ];
 
-export default function AboutPage() {
-  const waUrl = buildDefaultWhatsAppUrl();
+export default async function AboutPage() {
+  const settings = await getSiteSettings();
+  const waUrl = buildDefaultWhatsAppUrl(settings.whatsapp);
+  const STATS = settings.stats;
+  const BUSINESS_IG = settings.instagram;
 
   return (
     <>

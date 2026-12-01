@@ -6,8 +6,9 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowRight, ChevronDown } from 'lucide-react';
-import { SERVICES, BUSINESS_NAME, BUSINESS_TAGLINE, FOUNDED_YEAR } from '@/lib/constants';
-import { buildDefaultWhatsAppUrl } from '@/lib/whatsapp';
+import { SERVICES, BUSINESS_NAME } from '@/lib/constants';
+import { useSettings, useWhatsApp } from '@/components/providers/SettingsProvider';
+import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 
 const SECONDARY_NAV = [
   { label: 'Rentals', href: '/rentals' },
@@ -17,7 +18,6 @@ const SECONDARY_NAV = [
 ] as const;
 
 const EASE = [0.25, 0.46, 0.45, 0.94] as const;
-const WA_URL = buildDefaultWhatsAppUrl();
 
 /**
  * All nav color tokens derived from a single boolean.
@@ -36,7 +36,9 @@ function useNavTokens(scrolled: boolean) {
   } as const;
 }
 
-export function Navbar() {
+export function Navbar({ announcements = [] }: { announcements?: string[] }) {
+  const { tagline: BUSINESS_TAGLINE, foundedYear: FOUNDED_YEAR } = useSettings();
+  const { defaultUrl: WA_URL } = useWhatsApp();
   const [scrolled, setScrolled]               = useState(false);
   const [mobileOpen, setMobileOpen]           = useState(false);
   const [servicesOpen, setServicesOpen]       = useState(false);
@@ -65,6 +67,8 @@ export function Navbar() {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-40 pointer-events-none">
+        {/* Owner announcement / live promotion — slides away once the page scrolls. */}
+        <AnnouncementBar messages={announcements} hidden={scrolled} />
 
         {/* ── Gradient veil ───────────────────────────────────────────
             Guarantees legibility over any hero image regardless of tone.

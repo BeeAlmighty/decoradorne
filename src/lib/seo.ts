@@ -95,7 +95,16 @@ const AREA_SERVED = [
   { '@type': 'AdministrativeArea', name: 'Ikeja' },
 ];
 
-export function buildLocalBusinessJsonLd() {
+/** Contact details come from the owner-editable settings when given. */
+export function buildLocalBusinessJsonLd(
+  contact: { whatsapp: string; email: string; instagram: string; foundedYear: number; address: string } = {
+    whatsapp: '2348103349288',
+    email: 'decoradorne@gmail.com',
+    instagram: 'https://instagram.com/decor_adorne',
+    foundedYear: 2020,
+    address: '',
+  },
+) {
   return {
     '@context': 'https://schema.org',
     '@type': ['LocalBusiness', 'EventPlanner'],
@@ -104,11 +113,12 @@ export function buildLocalBusinessJsonLd() {
     description:
       'Arabian-inspired luxury event decor and rentals. Specialists in Henna Nights, Arabian Night transformations, Kamu, Nikkah, Durbar, Engagement, Naming, Picnic, and Birthday styling. Lagos studio, serving Nigeria nationwide.',
     url: SITE_URL,
-    telephone: '+2348103349288',
-    email: 'decoradorne@gmail.com',
-    foundingDate: '2020',
+    telephone: `+${contact.whatsapp}`,
+    email: contact.email,
+    foundingDate: String(contact.foundedYear),
     address: {
       '@type': 'PostalAddress',
+      ...(contact.address ? { streetAddress: contact.address } : {}),
       addressLocality: 'Lagos',
       addressCountry: 'NG',
     },
@@ -126,14 +136,14 @@ export function buildLocalBusinessJsonLd() {
     },
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+2348103349288',
+      telephone: `+${contact.whatsapp}`,
       contactType: 'customer service',
       availableLanguage: ['English'],
       areaServed: 'NG',
     },
     sameAs: [
-      'https://instagram.com/decor_adorne',
-      'https://wa.me/2348103349288',
+      contact.instagram,
+      `https://wa.me/${contact.whatsapp}`,
     ],
     priceRange: '₦₦₦',
     hasOfferCatalog: {

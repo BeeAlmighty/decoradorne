@@ -16,7 +16,19 @@ import { NextResponse, type NextRequest } from 'next/server'
 // Where visitors are told to reach out. Change this one line to re-point.
 const CONTACT_EMAIL = 'geotechsolutionsng@gmail.com'
 
-export function middleware(_request: NextRequest) {
+export function middleware(request: NextRequest) {
+  // Admin: bounce visitors with no session cookie straight to the login page
+  // (a proper 307). The cookie's signature is verified server-side in the
+  // dashboard layout and every /api/admin route.
+  const { pathname } = request.nextUrl
+  if (
+    pathname.startsWith('/admin') &&
+    pathname !== '/admin/login' &&
+    !request.cookies.has('da_admin')
+  ) {
+    return NextResponse.redirect(new URL('/admin/login', request.url))
+  }
+
   if (process.env.MAINTENANCE_MODE !== '1') return NextResponse.next()
 
   return new NextResponse(UNAVAILABLE_HTML, {

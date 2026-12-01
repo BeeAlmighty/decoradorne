@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { leadSchema } from '@/lib/schemas/lead';
 import { buildLeadWhatsAppUrl } from '@/lib/whatsapp';
+import { getSiteSettings } from '@/lib/catalogue';
 
 export async function POST(req: NextRequest) {
   let body: unknown;
@@ -37,5 +38,6 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ waUrl: buildLeadWhatsAppUrl(data) }, { status: 200 });
+  const { whatsapp } = await getSiteSettings();
+  return NextResponse.json({ waUrl: buildLeadWhatsAppUrl(data, whatsapp) }, { status: 200 });
 }

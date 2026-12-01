@@ -1,32 +1,9 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import {
-  SERVICES,
-  BUSINESS_PHONE,
-  BUSINESS_IG,
-  BUSINESS_NAME,
-  BUSINESS_EMAIL,
-  NAV_LINKS,
-  WA_PHONE,
-} from '@/lib/constants';
-import { buildDefaultWhatsAppUrl } from '@/lib/whatsapp';
+import { SERVICES, BUSINESS_NAME, NAV_LINKS } from '@/lib/constants';
 import { FooterBrandColumn, FooterColumn, SOCIAL_ICONS } from '@/components/ui/footer-column';
-
-const waUrl = buildDefaultWhatsAppUrl();
-
-const socialLinks = [
-  {
-    label: 'Instagram',
-    href: BUSINESS_IG,
-    icon: SOCIAL_ICONS.instagram,
-  },
-  {
-    label: 'WhatsApp',
-    href: `https://wa.me/${WA_PHONE}`,
-    icon: SOCIAL_ICONS.whatsapp,
-  },
-];
+import { useSettings, useWhatsApp } from '@/components/providers/SettingsProvider';
 
 const serviceLinks = SERVICES.map((s) => ({
   label: s.name,
@@ -37,15 +14,22 @@ const navigateLinks = [
   ...NAV_LINKS.map((l) => ({ label: l.label, href: l.href })),
 ];
 
-const contactLinks = [
-  { label: BUSINESS_EMAIL, href: `mailto:${BUSINESS_EMAIL}`, external: true },
-  { label: BUSINESS_PHONE, href: `tel:${BUSINESS_PHONE.replace(/\s/g, '')}`, external: true },
-  { label: 'Chat on WhatsApp', href: waUrl, external: true },
-  { label: 'Request a quote', href: '/#lead-form' },
-];
-
 export function Footer() {
   const year = new Date().getFullYear();
+  const settings = useSettings();
+  const { phone: waPhone, defaultUrl: waUrl } = useWhatsApp();
+
+  const socialLinks = [
+    { label: 'Instagram', href: settings.instagram, icon: SOCIAL_ICONS.instagram },
+    { label: 'WhatsApp', href: `https://wa.me/${waPhone}`, icon: SOCIAL_ICONS.whatsapp },
+  ];
+
+  const contactLinks = [
+    { label: settings.email, href: `mailto:${settings.email}`, external: true },
+    { label: settings.phone, href: `tel:${settings.phone.replace(/\s/g, '')}`, external: true },
+    { label: 'Chat on WhatsApp', href: waUrl, external: true },
+    { label: 'Request a quote', href: '/#lead-form' },
+  ];
 
   return (
     <footer className="bg-[#1A1410] text-[#FAF7F4]">
@@ -102,9 +86,9 @@ export function Footer() {
         <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           <FooterBrandColumn
             name={BUSINESS_NAME}
-            description="Arabian-inspired luxury event decor — crafting lantern-lit celebrations across Nigeria since 2020."
-            address="Lagos studio · Nationwide service"
-            phone={BUSINESS_PHONE}
+            description={`Arabian-inspired luxury event decor — crafting lantern-lit celebrations across Nigeria since ${settings.foundedYear}.`}
+            address={settings.address || 'Lagos studio · Nationwide service'}
+            phone={settings.phone}
             socialLinks={socialLinks}
           />
 

@@ -5,15 +5,15 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Plus, ArrowRight, X, Store, Truck } from 'lucide-react';
 import {
-  RENTAL_CATEGORIES,
-  RENTAL_ITEMS,
   formatNaira,
   rentalFullName,
   rentalImageAlt,
+  type RentalCategory,
   type RentalCategorySlug,
   type RentalItem,
 } from '@/lib/rentals';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { useWhatsApp } from '@/components/providers/SettingsProvider';
 
 type Filter = RentalCategorySlug | 'all';
 type Sort = 'featured' | 'price-asc' | 'price-desc';
@@ -45,7 +45,7 @@ const FULFILMENT_OPTIONS = [
  * wants to receive the pieces — delivery quotes depend on their location, so
  * that request has to reach us in the first message.
  */
-function buildEnquiryUrl(items: RentalItem[], fulfilment: Fulfilment): string {
+function buildEnquiryUrl(items: RentalItem[], fulfilment: Fulfilment, phone: string): string {
   const closing =
     fulfilment === 'pickup'
       ? ['*Collection:* I will pick up from the studio', '', 'Please confirm availability for my event date.']
@@ -63,15 +63,27 @@ function buildEnquiryUrl(items: RentalItem[], fulfilment: Fulfilment): string {
       ? "I'd like to rent this piece:"
       : `I'd like to rent these ${items.length} pieces:`,
     '',
-    ...items.map((i) => `• ${rentalFullName(i)} — ${formatNaira(i.price)}`),
+    ...items.map(
+      (i) =>
+        `• ${rentalFullName(i)} — ${formatNaira(i.price)}${
+          i.compareAtPrice ? ` (${i.dealLabel ?? 'offer'}, was ${formatNaira(i.compareAtPrice)})` : ''
+        }`,
+    ),
     '',
     `*Items subtotal:* ${formatNaira(items.reduce((sum, i) => sum + i.price, 0))}`,
     ...closing,
   ];
-  return buildWhatsAppUrl(lines.join('\n'));
+  return buildWhatsAppUrl(lines.join('\n'), phone);
 }
 
-export function RentalCatalogue() {
+export function RentalCatalogue({
+  items: RENTAL_ITEMS,
+  categories: RENTAL_CATEGORIES,
+}: {
+  items: RentalItem[];
+  categories: RentalCategory[];
+}) {
+  const { phone } = useWhatsApp();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('featured');
   const [selected, setSelected] = useState<string[]>([]);
@@ -83,11 +95,11 @@ export function RentalCatalogue() {
     if (sort === 'featured') return items;
     const dir = sort === 'price-asc' ? 1 : -1;
     return [...items].sort((a, b) => (a.price - b.price) * dir);
-  }, [filter, sort]);
+  }, [filter, sort, RENTAL_ITEMS]);
 
   const selectedItems = useMemo(
     () => RENTAL_ITEMS.filter((i) => selected.includes(i.slug)),
-    [selected],
+    [selected, RENTAL_ITEMS],
   );
   const subtotal = selectedItems.reduce((sum, i) => sum + i.price, 0);
 
@@ -199,6 +211,7 @@ export function RentalCatalogue() {
             key={item.slug}
             item={item}
             fulfilment={fulfilment}
+            phone={phone}
             selected={selected.includes(item.slug)}
             onToggle={() => toggle(item.slug)}
           />
@@ -249,7 +262,7 @@ export function RentalCatalogue() {
               </div>
 
               <a
-                href={buildEnquiryUrl(selectedItems, fulfilment)}
+                href={buildEnquiryUrl(selectedItems, fulfilment, phone)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 inline-flex items-center gap-2 text-[#FAF7F4] text-xs sm:text-sm font-semibold px-4 sm:px-6 py-3 rounded-full transition-transform hover:scale-[1.03]"
@@ -294,11 +307,13 @@ function FilterChip({
 function RentalCard({
   item,
   fulfilment,
+  phone,
   selected,
   onToggle,
 }: {
   item: RentalItem;
   fulfilment: Fulfilment;
+  phone: string;
   selected: boolean;
   onToggle: () => void;
 }) {
@@ -331,6 +346,12 @@ function RentalCard({
           />
         )}
 
+        {item.dealLabel && (
+          <span className="absolute top-3 left-3 z-10 rounded-full bg-[#E2567A] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F4]">
+            {item.dealLabel}
+          </span>
+        )}
+
         <button
           onClick={onToggle}
           aria-pressed={selected}
@@ -357,9 +378,14 @@ function RentalCard({
         </p>
 
         <div className="mt-4 pt-3 border-t border-[#E8E0D8]/70 flex items-baseline justify-between gap-2">
-          <span className="font-display text-xl text-[#1A1410]">{formatNaira(item.price)}</span>
+          <span className="flex items-baseline gap-2 flex-wrap">
+            <span className="font-display text-xl text-[#1A1410]">{formatNaira(item.price)}</span>
+            {item.compareAtPrice && (
+              <s className="text-xs text-[#1A1410]/40">{formatNaira(item.compareAtPrice)}</s>
+            )}
+          </span>
           <a
-            href={buildEnquiryUrl([item], fulfilment)}
+            href={buildEnquiryUrl([item], fulfilment, phone)}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[11px] font-medium text-[#C9A96E] hover:text-[#A8834A] transition-colors inline-flex items-center gap-1"

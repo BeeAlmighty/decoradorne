@@ -2,8 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { ArrowRight, MessageCircle } from 'lucide-react';
-import { STATS } from '@/lib/constants';
-import { buildDefaultWhatsAppUrl } from '@/lib/whatsapp';
+import { useSettings, useWhatsApp } from '@/components/providers/SettingsProvider';
 
 const FADE_UP = {
   hidden: { opacity: 0, y: 28 },
@@ -15,7 +14,8 @@ const FADE_UP = {
 };
 
 export function Hero() {
-  const waUrl = buildDefaultWhatsAppUrl();
+  const { defaultUrl: waUrl } = useWhatsApp();
+  const { stats: STATS } = useSettings();
 
   return (
     <section className="relative min-h-screen flex flex-col overflow-hidden bg-[#FAF7F4]">

@@ -2,15 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronDown, Truck, CalendarCheck, ShieldCheck, ArrowRight } from 'lucide-react';
 import { SITE_URL, BUSINESS_NAME, SERVICES } from '@/lib/constants';
-import {
-  RENTAL_CATEGORIES,
-  RENTAL_ITEMS,
-  RENTAL_MINIMUM_ORDER,
-  RENTAL_PRICE_MIN,
-  RENTAL_PRICE_MAX,
-  formatNaira,
-  rentalFullName,
-} from '@/lib/rentals';
+import { formatNaira, rentalFullName } from '@/lib/rentals';
+import { getCatalogue, getSiteSettings, type Catalogue } from '@/lib/catalogue';
 import { generatePageMetadata, buildBreadcrumbJsonLd, buildFaqJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { PageHero } from '@/components/ui/page-hero';
@@ -19,15 +12,18 @@ import { buildWhatsAppUrl } from '@/lib/whatsapp';
 
 const RENTALS_SERVICE = SERVICES.find((s) => s.slug === 'event-rentals-lagos');
 
-export const metadata: Metadata = generatePageMetadata({
+export async function generateMetadata(): Promise<Metadata> {
+  const { items } = await getCatalogue();
+  return generatePageMetadata({
   title: 'Event Rental Catalogue & Prices in Lagos | Decor Adorne',
   description:
-    `${RENTAL_ITEMS.length} rental pieces with the price on every item: carved Arabian backdrops, Persian rugs, brass lanterns, Moroccan floor puffs, couches, raffia. Studio pick-up or delivery quoted to your location. Lagos · Nationwide.`,
+    `${items.length} rental pieces with the price on every item: carved Arabian backdrops, Persian rugs, brass lanterns, Moroccan floor puffs, couches, raffia. Studio pick-up or delivery quoted to your location. Lagos · Nationwide.`,
   path: '/rentals',
   image: '/images/rentals/carved-backdrop-16x8.jpg',
-});
+  });
+}
 
-const HOW_IT_WORKS = [
+const howItWorks = (minimumOrder: number) => [
   {
     icon: CalendarCheck,
     title: 'Pick your pieces',
@@ -36,7 +32,7 @@ const HOW_IT_WORKS = [
   {
     icon: ShieldCheck,
     title: 'Reserve with a deposit',
-    body: `Minimum rental order is ${formatNaira(RENTAL_MINIMUM_ORDER)}. A refundable damage deposit of 20% of the rental value holds your booking.`,
+    body: `Minimum rental order is ${formatNaira(minimumOrder)}. A refundable damage deposit of 20% of the rental value holds your booking.`,
   },
   {
     icon: Truck,
@@ -45,11 +41,11 @@ const HOW_IT_WORKS = [
   },
 ];
 
-const CATALOGUE_FAQS = [
+const catalogueFaqs = ({ priceMin, priceMax, minimumOrder }: Catalogue) => [
   {
     question: 'How much does it cost to rent event decor items in Lagos?',
     answer:
-      `Individual pieces in the Decor Adorné catalogue run from ${formatNaira(RENTAL_PRICE_MIN)} for a small raffia table mat up to ${formatNaira(RENTAL_PRICE_MAX)} for a 16ft × 8ft carved Arabian backdrop. Every price on this page is per item. The minimum rental order is ${formatNaira(RENTAL_MINIMUM_ORDER)}.`,
+      `Individual pieces in the Decor Adorné catalogue run from ${formatNaira(priceMin)} for small table accents up to ${formatNaira(priceMax)} for our largest carved Arabian backdrops. Every price on this page is per item. The minimum rental order is ${formatNaira(minimumOrder)}.`,
   },
   {
     question: 'Are the rental prices per day or per event?',
@@ -74,15 +70,15 @@ const CATALOGUE_FAQS = [
   ...(RENTALS_SERVICE?.faqs ?? []),
 ];
 
-const catalogueJsonLd = {
+const catalogueJsonLd = ({ items, categories }: Catalogue) => ({
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: `${BUSINESS_NAME} Event Rental Catalogue`,
   description:
     'Event decor pieces available for rental in Lagos and nationwide: Arabian backdrops, Persian rugs, brass lanterns, Moroccan floor puffs, couches, raffia, and cultural props.',
   url: `${SITE_URL}/rentals`,
-  numberOfItems: RENTAL_ITEMS.length,
-  itemListElement: RENTAL_ITEMS.map((item, i) => ({
+  numberOfItems: items.length,
+  itemListElement: items.map((item, i) => ({
     '@type': 'ListItem',
     position: i + 1,
     item: {
@@ -91,7 +87,7 @@ const catalogueJsonLd = {
       description: item.description,
       image: `${SITE_URL}${item.images[0]}`,
       url: `${SITE_URL}/rentals#${item.slug}`,
-      category: RENTAL_CATEGORIES.find((c) => c.slug === item.category)?.label,
+      category: categories.find((c) => c.slug === item.category)?.label,
       brand: { '@type': 'Brand', name: BUSINESS_NAME },
       offers: {
         '@type': 'Offer',
@@ -104,12 +100,17 @@ const catalogueJsonLd = {
       },
     },
   })),
-};
+});
 
-export default function RentalsPage() {
+export default async function RentalsPage() {
+  const [catalogue, settings] = await Promise.all([getCatalogue(), getSiteSettings()]);
+  const { items, categories, minimumOrder } = catalogue;
+  const HOW_IT_WORKS = howItWorks(minimumOrder);
+  const CATALOGUE_FAQS = catalogueFaqs(catalogue);
+
   return (
     <>
-      <JsonLd data={catalogueJsonLd} />
+      <JsonLd data={catalogueJsonLd(catalogue)} />
       <JsonLd data={buildFaqJsonLd(CATALOGUE_FAQS)} />
       <JsonLd
         data={buildBreadcrumbJsonLd([
@@ -119,14 +120,15 @@ export default function RentalsPage() {
       />
 
       <PageHero
-        eyebrow={`${RENTAL_ITEMS.length} pieces · Priced`}
+        eyebrow={`${items.length} pieces · Priced`}
         headlineBefore="Rent the pieces."
         headlineItalic="Own nothing."
-        description={`Our full rental catalogue with the price on every item: carved Arabian backdrops, Persian rugs, brass lanterns, Moroccan floor puffs, velvet couches, and hand-woven raffia. Minimum order ${formatNaira(RENTAL_MINIMUM_ORDER)}. Pick up at our Lagos studio, or message us for a delivery quote to your venue.`}
+        description={`Our full rental catalogue with the price on every item: carved Arabian backdrops, Persian rugs, brass lanterns, Moroccan floor puffs, velvet couches, and hand-woven raffia. Minimum order ${formatNaira(minimumOrder)}. Pick up at our Lagos studio, or message us for a delivery quote to your venue.`}
         cta={{
           label: 'Ask about availability',
           href: buildWhatsAppUrl(
             "Hi Decor Adorné! 👋 I'm looking through the rental catalogue and would like to check availability for my event date, plus the delivery cost to my location.",
+            settings.whatsapp,
           ),
           external: true,
         }}
@@ -176,7 +178,7 @@ export default function RentalsPage() {
             </p>
           </div>
 
-          <RentalCatalogue />
+          <RentalCatalogue items={items} categories={categories} />
         </div>
       </section>
 

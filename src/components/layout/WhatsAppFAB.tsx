@@ -1,10 +1,10 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { buildDefaultWhatsAppUrl } from '@/lib/whatsapp';
+import { useWhatsApp } from '@/components/providers/SettingsProvider';
 
 export function WhatsAppFAB() {
-  const url = buildDefaultWhatsAppUrl();
+  const { defaultUrl: url } = useWhatsApp();
   const prefersReducedMotion = useReducedMotion();
 
   return (
